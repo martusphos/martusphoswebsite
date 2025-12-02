@@ -1,0 +1,178 @@
+.brain-section {
+  width: 100%;
+  height: 100vh;
+  position: relative;
+  background: radial-gradient(circle at center, #1a1a2e 0%, #0b080c 100%);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.brain-popup {
+  position: absolute;
+  top: 20%;
+  right: 5%;
+  width: 350px;
+  background: rgba(16, 16, 24, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 24px;
+  color: #fff;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transform: translateX(20px);
+  opacity: 0;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.brain-popup.active {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.popup-header {
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 12px;
+}
+
+.popup-title {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+  background: linear-gradient(90deg, #fff, #c2a4ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.popup-desc {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 4px 0 0 0;
+  line-height: 1.5;
+}
+
+.popup-program {
+  margin-top: 16px;
+}
+
+.program-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #c2a4ff;
+  margin-bottom: 8px;
+  display: block;
+  font-weight: 600;
+}
+
+.program-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+  color: #fff;
+}
+
+.program-desc {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.popup-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.popup-tag {
+  font-size: 11px;
+  padding: 4px 10px;
+  background: rgba(194, 164, 255, 0.15);
+  color: #c2a4ff;
+  border-radius: 20px;
+  border: 1px solid rgba(194, 164, 255, 0.3);
+  white-space: nowrap;
+}
+
+.brain-overlay-title {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.brain-overlay-title h2 {
+  font-size: 48px;
+  font-weight: 200;
+  margin: 0;
+  color: #fff;
+  letter-spacing: -1px;
+}
+
+.brain-overlay-title h2 span {
+  font-weight: 700;
+  color: #c2a4ff;
+}
+
+.brain-overlay-title p {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 8px;
+  max-width: 300px;
+}
+
+@media (max-width: 768px) {
+  .brain-popup {
+    top: auto;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    width: auto;
+    transform: translateY(20px);
+  }
+  
+  .brain-popup.active {
+    transform: translateY(0);
+  }
+
+  .brain-overlay-title {
+    top: 20px;
+    left: 20px;
+  }
+
+  .brain-overlay-title h2 {
+    font-size: 32px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1366px) {
+  .brain-popup {
+    width: 280px;
+    padding: 20px;
+    right: 3%;
+    top: 15%;
+  }
+  
+  .popup-title {
+    font-size: 20px;
+  }
+  
+  .program-title {
+    font-size: 16px;
+  }
+  
+  .brain-overlay-title h2 {
+    font-size: 36px;
+  }
+}
