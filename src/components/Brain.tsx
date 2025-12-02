@@ -100,8 +100,10 @@ const brainRegions: Record<string, BrainRegionData> = {
 // --- Component: The Brain Model (Loaded OBJ) ---
 const BrainModel = ({
   setHoveredRegion,
+  isMobile,
 }: {
   setHoveredRegion: (data: BrainRegionData | null) => void;
+  isMobile: boolean;
 }) => {
   const obj = useLoader(OBJLoader, "/models/BrainUVs.obj");
   const groupRef = useRef<THREE.Group>(null);
@@ -138,19 +140,32 @@ const BrainModel = ({
 
         if (regionKey) {
           const data = brainRegions[regionKey];
-          // Clone material to avoid sharing issues
-          child.material = new THREE.MeshPhysicalMaterial({
-            color: data.color,
-            roughness: 0.4,
-            metalness: 0.1,
-            transmission: 0.1,
-            thickness: 0.5,
-            clearcoat: 0.8,
-            clearcoatRoughness: 0.2,
-            transparent: true,
-            opacity: 0.85,
-            side: THREE.DoubleSide,
-          });
+
+          // Optimize material for mobile
+          if (isMobile) {
+            child.material = new THREE.MeshStandardMaterial({
+              color: data.color,
+              roughness: 0.4,
+              metalness: 0.1,
+              transparent: true,
+              opacity: 0.85,
+              side: THREE.DoubleSide,
+            });
+          } else {
+            // High quality material for desktop
+            child.material = new THREE.MeshPhysicalMaterial({
+              color: data.color,
+              roughness: 0.4,
+              metalness: 0.1,
+              transmission: 0.1,
+              thickness: 0.5,
+              clearcoat: 0.8,
+              clearcoatRoughness: 0.2,
+              transparent: true,
+              opacity: 0.85,
+              side: THREE.DoubleSide,
+            });
+          }
 
           // Store data on mesh for easy access
           child.userData = {
@@ -168,7 +183,7 @@ const BrainModel = ({
         }
       }
     });
-  }, [obj]);
+  }, [obj, isMobile]); // Re-run if isMobile changes
 
   useFrame(() => {
     // Animation logic if needed
@@ -187,7 +202,9 @@ const BrainModel = ({
           document.body.style.cursor = "pointer";
 
           // Highlight effect
-          const material = mesh.material as THREE.MeshPhysicalMaterial;
+          const material = mesh.material as
+            | THREE.MeshStandardMaterial
+            | THREE.MeshPhysicalMaterial;
           material.emissive.set(mesh.userData.regionData.color);
           material.emissiveIntensity = 0.4;
           material.color.setHex(0xffffff); // Flash white slightly
@@ -200,7 +217,9 @@ const BrainModel = ({
           document.body.style.cursor = "auto";
 
           // Reset effect
-          const material = mesh.material as THREE.MeshPhysicalMaterial;
+          const material = mesh.material as
+            | THREE.MeshStandardMaterial
+            | THREE.MeshPhysicalMaterial;
           material.emissive.setHex(0x000000);
           material.emissiveIntensity = 0;
           material.color.copy(mesh.userData.originalColor);
@@ -208,14 +227,14 @@ const BrainModel = ({
       }}
     >
       <primitive object={obj} />
-      <BrainParticles />
+      <BrainParticles isMobile={isMobile} />
     </group>
   );
 };
 
 // --- Component: Particles System (Sparkles) ---
-const BrainParticles = () => {
-  const count = 200;
+const BrainParticles = ({ isMobile }: { isMobile: boolean }) => {
+  const count = isMobile ? 80 : 200; // Reduce particles on mobile
   const positions = useMemo(() => {
     const pos = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
@@ -228,7 +247,7 @@ const BrainParticles = () => {
       pos[i * 3 + 2] = r * Math.cos(phi);
     }
     return pos;
-  }, []);
+  }, [count]);
 
   const texture = useLoader(THREE.TextureLoader, "/textures/spark1.png");
 
@@ -243,7 +262,7 @@ const BrainParticles = () => {
         />
       </bufferGeometry>
       <pointsMaterial
-        size={1.5}
+        size={isMobile ? 2.5 : 1.5} // Make them slightly larger on mobile to compensate for fewer count
         map={texture}
         transparent
         opacity={0.6}
@@ -262,6 +281,14 @@ const Brain = () => {
     null
   );
   const [autoRotate, setAutoRotate] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   // Pause rotation when hovering
   useEffect(() => {
@@ -308,11 +335,14 @@ const Brain = () => {
       {/* 3D Scene */}
       <Canvas
         camera={{ position: [0, 0, 12], fov: 45 }} // Adjusted camera distance for larger model
-        dpr={[1, 2]}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}
+        dpr={isMobile ? [1, 1.5] : [1, 2]} // Cap DPR on mobile
+        gl={{
+          antialias: !isMobile, // Disable antialias on mobile
+          toneMapping: THREE.ACESFilmicToneMapping,
+          powerPreference: "high-performance",
+        }}
       >
         <color attach="background" args={["#0b080c"]} />
-
         {/* Lighting */}
         <ambientLight intensity={0.4} />
         <spotLight
@@ -320,26 +350,25 @@ const Brain = () => {
           angle={0.15}
           penumbra={1}
           intensity={1}
-          castShadow
+          castShadow={!isMobile} // Disable shadows on mobile
         />
         <pointLight
           position={[-50, -50, -50]}
           intensity={0.5}
           color="#c2a4ff"
         />
-
         {/* Environment */}
         <Stars
           radius={200}
           depth={50}
-          count={5000}
+          count={isMobile ? 1000 : 5000} // Reduce stars on mobile
           factor={4}
           saturation={0}
           fade
           speed={1}
         />
-        <Environment preset="city" />
-
+        {!isMobile && <Environment preset="city" />}{" "}
+        {/* Environment maps can be heavy */}
         {/* Controls */}
         <OrbitControls
           enablePan={false}
@@ -349,11 +378,13 @@ const Brain = () => {
           autoRotate={autoRotate}
           autoRotateSpeed={1}
         />
-
         {/* The Brain */}
         <Float speed={2} rotationIntensity={0.2} floatIntensity={0.5}>
           <React.Suspense fallback={null}>
-            <BrainModel setHoveredRegion={setHoveredRegion} />
+            <BrainModel
+              setHoveredRegion={setHoveredRegion}
+              isMobile={isMobile}
+            />
           </React.Suspense>
         </Float>
       </Canvas>
